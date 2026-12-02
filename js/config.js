@@ -9,15 +9,15 @@
  * NUNCA pegues la service_role key en este archivo.
  */
 export const CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://gbaadyulmtvaxzrtasck.supabase.co',
+  supabaseAnonKey: 'sb_publishable_r5knmPA_3qN4zaZfKd8AUA_hXS7QaMC',
 
   /**
    * 'auto'  → usa Supabase si hay URL + key; si no, abre el modo demo.
    * 'on'    → fuerza el modo demo (datos de prueba locales).
    * 'off'   → exige Supabase; muestra un aviso si falta configuración.
    */
-  demoMode: 'auto',
+  demoMode: 'off',
 
   appVersion: '1.0.0',
 }
