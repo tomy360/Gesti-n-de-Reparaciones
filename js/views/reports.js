@@ -189,6 +189,7 @@ export async function mount(root, ctx) {
         { label: 'Email', value: (client) => client.email || '' },
         { label: 'Dirección', value: (client) => client.address || '' },
         { label: 'Barrio', value: (client) => client.neighborhood || '' },
+        { label: 'Provincia', value: (client) => client.province || '' },
         { label: 'Contacto preferido', value: (client) => client.preferred_contact || '' },
         { label: 'Equipos', value: (client) => equipment.filter((item) => item.client_id === client.id).length },
         { label: 'Notas', value: (client) => client.notes || '' },

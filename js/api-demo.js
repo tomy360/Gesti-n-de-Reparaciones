@@ -77,6 +77,7 @@ function seed() {
       email: 'marta.gomez@mail.com',
       address: 'Av. Rivadavia 4820, 3º B',
       neighborhood: 'Caballito',
+      province: 'Ciudad Autónoma de Buenos Aires',
       preferred_contact: 'whatsapp',
       notes: 'Dejar aviso en portería. Prefiere que la contacten por WhatsApp.',
       created_at: createdAt,
@@ -89,6 +90,7 @@ function seed() {
       email: 'carlos.ferreyra@mail.com',
       address: 'Monroe 1520',
       neighborhood: 'Belgrano',
+      province: 'Ciudad Autónoma de Buenos Aires',
       preferred_contact: 'call',
       notes: 'Trabaja de día: llamar después de las 18.',
       created_at: at(-98, 11),
@@ -101,6 +103,7 @@ function seed() {
       email: 'lucia.benitez@mail.com',
       address: 'Mitre 780',
       neighborhood: 'San Miguel',
+      province: 'Buenos Aires',
       preferred_contact: 'whatsapp',
       notes: 'Cliente del barrio. Siempre paga por transferencia.',
       created_at: at(-80, 15),
@@ -113,6 +116,7 @@ function seed() {
       email: '',
       address: 'Loria 210',
       neighborhood: 'Balvanera',
+      province: 'Ciudad Autónoma de Buenos Aires',
       preferred_contact: 'whatsapp',
       notes: 'Tiene dos equipos en el domicilio.',
       created_at: at(-64, 10),
@@ -125,6 +129,7 @@ function seed() {
       email: 'ana.duarte@mail.com',
       address: 'Av. La Plata 1650',
       neighborhood: 'Boedo',
+      province: 'Ciudad Autónoma de Buenos Aires',
       preferred_contact: 'whatsapp',
       notes: '',
       created_at: at(-40, 12),
@@ -137,6 +142,7 @@ function seed() {
       email: 'administracion@lavaderoelsol.com',
       address: 'Av. Directorio 3200',
       neighborhood: 'Parque Patricios',
+      province: 'Ciudad Autónoma de Buenos Aires',
       preferred_contact: 'call',
       notes: 'Cliente comercial. Facturar a nombre de Lavadero El Sol SRL.',
       created_at: at(-210, 9),
@@ -1005,6 +1011,9 @@ export function createDemoApi() {
         if (!payload.name?.trim() || !payload.phone?.trim()) {
           fail('El nombre y el teléfono son obligatorios.')
         }
+        if (!payload.province?.trim()) {
+          fail('Elegí la provincia del cliente.')
+        }
         const now = new Date().toISOString()
         const record = {
           id: uid(),
@@ -1013,6 +1022,7 @@ export function createDemoApi() {
           email: payload.email?.trim() || '',
           address: payload.address?.trim() || '',
           neighborhood: payload.neighborhood?.trim() || '',
+          province: payload.province.trim(),
           preferred_contact: payload.preferred_contact || 'whatsapp',
           notes: payload.notes?.trim() || '',
           created_at: now,

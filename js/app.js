@@ -34,7 +34,7 @@ const ROUTES = {
   config: settingsView,
 }
 
-const MOBILE_ROUTES = ['panel', 'ordenes', 'clientes', 'agenda']
+const MOBILE_ROUTES = ['panel', 'ordenes', 'clientes', 'equipos', 'agenda']
 
 const state = {
   session: null,

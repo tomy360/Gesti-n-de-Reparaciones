@@ -47,6 +47,7 @@ export function printOrder(order, profile) {
           <p><strong>${esc(order.clients?.name || 'Sin cliente')}</strong></p>
           <p>${esc(order.clients?.phone || 'Sin teléfono')}</p>
           <p>${esc(order.clients?.address || 'Sin dirección')}</p>
+          <p>${esc(order.clients?.province || 'Sin provincia')}</p>
         </div>
         <div class="print-box">
           <h2>Equipo</h2>

@@ -4,6 +4,7 @@ import {
   EQUIPMENT_TYPES,
   CONTACT_METHODS,
   PAYMENT_METHODS,
+  PROVINCES,
 } from './constants.js'
 import {
   openModal,
@@ -77,7 +78,7 @@ export function clientModal(ctx, { client = null, onSaved } = {}) {
     title: editing ? client.name : 'Cargar un cliente',
     subtitle: editing
       ? 'Actualizá los datos de contacto del cliente.'
-      : 'Nombre y teléfono son los únicos datos obligatorios.',
+      : 'Nombre, teléfono y provincia son los únicos datos obligatorios.',
     submitLabel: editing ? 'Guardar cambios' : 'Crear cliente',
     body: formGrid(
       [
@@ -126,6 +127,14 @@ export function clientModal(ctx, { client = null, onSaved } = {}) {
           placeholder: 'Calle 123, piso/depto',
           autocomplete: 'street-address',
         }),
+        selectField({
+          label: 'Provincia',
+          name: 'province',
+          value: client?.province || '',
+          options: PROVINCES.map((province) => ({ value: province, label: province })),
+          placeholder: 'Elegí la provincia',
+          required: !editing,
+        }),
         textareaField({
           label: 'Notas',
           name: 'notes',
@@ -143,11 +152,15 @@ export function clientModal(ctx, { client = null, onSaved } = {}) {
         email: value(form, 'email'),
         neighborhood: value(form, 'neighborhood'),
         address: value(form, 'address'),
+        province: value(form, 'province'),
         preferred_contact: value(form, 'preferred_contact') || 'whatsapp',
         notes: value(form, 'notes'),
       }
       if (!payload.name || !payload.phone) {
         throw new Error('El nombre y el teléfono son obligatorios.')
+      }
+      if (!editing && !payload.province) {
+        throw new Error('Elegí la provincia del cliente.')
       }
       const saved = editing
         ? await ctx.api.clients.update(client.id, payload)

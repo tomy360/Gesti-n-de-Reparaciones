@@ -310,11 +310,15 @@ function createSupabaseApi() {
           email: nullableText(payload.email),
           address: nullableText(payload.address),
           neighborhood: nullableText(payload.neighborhood),
+          province: nullableText(payload.province),
           preferred_contact: payload.preferred_contact || 'whatsapp',
           notes: nullableText(payload.notes),
         }
         if (!record.name || !record.phone) {
           fail('El nombre y el teléfono son obligatorios.')
+        }
+        if (!record.province) {
+          fail('Elegí la provincia del cliente.')
         }
         const { data, error } = await client.from('clients').insert(record).select('*').single()
         if (error) fail(messageFor(error, 'No se pudo crear el cliente.'))
@@ -329,6 +333,7 @@ function createSupabaseApi() {
           'email',
           'address',
           'neighborhood',
+          'province',
           'preferred_contact',
           'notes',
         ])
@@ -339,6 +344,7 @@ function createSupabaseApi() {
         if (record.neighborhood !== undefined) {
           record.neighborhood = nullableText(record.neighborhood)
         }
+        if (record.province !== undefined) record.province = nullableText(record.province)
         if (record.notes !== undefined) record.notes = nullableText(record.notes)
 
         const { data, error } = await client

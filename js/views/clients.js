@@ -8,7 +8,7 @@ import {
   sectionCard,
   toast,
 } from '../ui.js'
-import { esc, fmtDate, normalizeSearch, telLink, waLink } from '../utils.js'
+import { esc, fmtDate, mapsLink, normalizeSearch, telLink, waLink } from '../utils.js'
 import { clientModal, equipmentModal, orderModal } from '../forms.js'
 import { bindOrderCardEvents, orderCard } from './order-card.js'
 
@@ -44,7 +44,7 @@ const clientCard = (client, equipment, orders, ctx) => {
             <a class="entity-name" href="#/clientes/${esc(client.id)}">${esc(client.name)}</a>
             <p class="entity-meta">${esc(client.phone)}${
               client.neighborhood ? ` · ${esc(client.neighborhood)}` : ''
-            }</p>
+            }${client.province ? ` · ${esc(client.province)}` : ''}</p>
           </div>
         </div>
         <div class="entity-actions">
@@ -121,7 +121,7 @@ export async function mount(root, ctx) {
     <div class="toolbar">
       <div class="toolbar-row">
         ${searchInput({
-          placeholder: 'Buscar por nombre, teléfono, barrio o dirección…',
+          placeholder: 'Buscar por nombre, teléfono, barrio, provincia o dirección…',
           value: query,
         })}
       </div>
@@ -144,6 +144,7 @@ export async function mount(root, ctx) {
           client.email,
           client.address,
           client.neighborhood,
+          client.province,
           client.notes,
         ]
           .filter(Boolean)
@@ -162,7 +163,7 @@ export async function mount(root, ctx) {
           iconName: 'users',
           title: query ? 'No encontramos clientes' : 'Todavía no hay clientes',
           text: query
-            ? 'Probá con otro nombre, teléfono o barrio.'
+            ? 'Probá con otro nombre, teléfono, barrio o provincia.'
             : 'Cargá el primer cliente para empezar a registrar equipos y reparaciones.',
           action: `<button type="button" class="btn btn-orange btn-sm" data-action="${
             query ? 'clear' : 'new-client'
@@ -256,6 +257,8 @@ export async function mountDetail(root, ctx, params) {
     client.phone,
     `Hola ${client.name}, te escribo de ${ctx.session.profile?.workshop_name || 'Fijo Taller'}.`,
   )
+  const maps = mapsLink(client)
+  const showMaps = Boolean(client.address || client.neighborhood)
 
   const equipmentCards = clientEquipment.length
     ? `<div class="grid-auto">${clientEquipment
@@ -328,6 +331,7 @@ export async function mountDetail(root, ctx, params) {
           <p class="detail-sub">
             ${esc(client.phone)}
             ${client.neighborhood ? ` · ${esc(client.neighborhood)}` : ''}
+            ${client.province ? ` · ${esc(client.province)}` : ''}
             ${client.address ? ` · ${esc(client.address)}` : ''}
           </p>
         </div>
@@ -341,6 +345,16 @@ export async function mountDetail(root, ctx, params) {
           'phone',
           16,
         )}<span>Llamar</span></a>
+        ${
+          showMaps
+            ? `<a class="btn btn-white btn-sm" href="${esc(
+                maps,
+              )}" target="_blank" rel="noopener" aria-label="Abrir la dirección en Google Maps">${icon(
+                'map-pin',
+                16,
+              )}<span>Maps</span></a>`
+            : ''
+        }
         <button type="button" class="btn btn-white btn-sm" data-action="new-order">${icon(
           'wrench',
           16,
@@ -408,6 +422,9 @@ export async function mountDetail(root, ctx, params) {
               )}</strong></div>
               <div class="info-item"><span>Barrio</span><strong>${esc(
                 client.neighborhood || 'No informado',
+              )}</strong></div>
+              <div class="info-item"><span>Provincia</span><strong>${esc(
+                client.province || 'No informada',
               )}</strong></div>
               <div class="info-item"><span>Contacto preferido</span><strong>${esc(
                 client.preferred_contact === 'call'

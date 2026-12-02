@@ -248,6 +248,13 @@ export const waLink = (phone, message = '') => {
 
 export const telLink = (phone) => `tel:${String(phone || '').replace(/[^\d+]/g, '')}`
 
+export const mapsLink = (client) => {
+  const parts = [client?.address, client?.neighborhood, client?.province, 'Argentina']
+    .map((part) => String(part || '').trim())
+    .filter(Boolean)
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.join(', '))}`
+}
+
 export const downloadFile = (filename, content, type = 'text/plain;charset=utf-8') => {
   const blob = new Blob([content], { type })
   const url = URL.createObjectURL(blob)
