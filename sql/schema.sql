@@ -74,12 +74,16 @@ create table if not exists public.clients (
   email text,
   address text,
   neighborhood text,
+  province text,
   preferred_contact text not null default 'whatsapp'
     check (preferred_contact in ('whatsapp', 'call', 'email')),
   notes text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Instalaciones anteriores a la versión con provincia: agrega la columna sin borrar datos.
+alter table public.clients add column if not exists province text;
 
 create index if not exists clients_owner_idx on public.clients (owner_id);
 create index if not exists clients_name_idx on public.clients (lower(name));
