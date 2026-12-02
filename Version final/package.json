@@ -1,0 +1,14 @@
+{
+  "name": "fijo-taller",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gestión privada de clientes, equipos y reparaciones para servicio técnico.",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "setup": "node scripts/setup.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
