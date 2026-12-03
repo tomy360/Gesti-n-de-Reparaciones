@@ -473,7 +473,7 @@ export function orderModal(
       2,
     ),
     onMount: (card) => {
-      const form = card.querySelector('form')
+      const form = card.tagName === 'FORM' ? card : card.querySelector('form')
       if (!form) return
 
       const syncMode = () => {
@@ -627,7 +627,7 @@ export function partModal(ctx, { order, inventory = [], onSaved } = {}) {
       2,
     ),
     onMount: (card) => {
-      const form = card.querySelector('form')
+      const form = card.tagName === 'FORM' ? card : card.querySelector('form')
       if (!form) return
       const select = form.elements.namedItem('item_id')
       const description = form.elements.namedItem('description')
