@@ -71,7 +71,7 @@ export function orderCard(order, ctx) {
         </div>
         <div class="meta-item">
           <span>Ingreso</span>
-          <strong>${esc(fmtDateShort(order.received_at))}</strong>
+          <strong>${esc(fmtDateShort(order.received_at, 'Sin ingreso'))}</strong>
         </div>
       </div>
 

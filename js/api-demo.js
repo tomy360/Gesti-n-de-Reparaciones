@@ -1162,7 +1162,7 @@ export function createDemoApi() {
           equipment_id: payload.equipment_id,
           status: payload.status || 'pending',
           priority: payload.priority || 'normal',
-          received_at: payload.received_at || now,
+          received_at: payload.received_at || null,
           promised_at: payload.promised_at || null,
           delivered_at: payload.status === 'delivered' ? now : null,
           symptoms: payload.symptoms.trim(),

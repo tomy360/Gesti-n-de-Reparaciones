@@ -324,7 +324,7 @@ export async function mountDetail(root, ctx, params) {
             <div class="stepper">${stepper}</div>
             <div class="info-grid" style="margin-top:16px">
               <div class="info-item"><span>Ingreso</span><strong>${esc(
-                fmtDateTime(order.received_at),
+                fmtDateTime(order.received_at, 'Sin ingresar'),
               )}</strong></div>
               <div class="info-item"><span>Entrega prometida</span><strong class="${
                 overdue ? 'is-danger' : ''
@@ -540,8 +540,10 @@ export async function mountDetail(root, ctx, params) {
             <div class="timeline">
               <div class="timeline-item">
                 <span class="timeline-dot"></span>
-                <strong>Equipo recibido</strong>
-                <span>${esc(fmtDateTime(order.received_at))}</span>
+                <strong>${order.received_at ? 'Equipo recibido' : 'Ingreso pendiente'}</strong>
+                <span>${esc(
+                  order.received_at ? fmtDateTime(order.received_at) : 'El equipo todavía no ingresó al taller',
+                )}</span>
               </div>
               ${
                 order.promised_at

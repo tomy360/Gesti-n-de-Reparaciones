@@ -304,10 +304,10 @@ export function orderModal(
 
   openModal({
     eyebrow: editing ? `Editar ${order.ticket}` : 'Nueva orden de trabajo',
-    title: editing ? 'Actualizar la orden' : 'Registrar un ingreso',
+    title: editing ? 'Actualizar la orden' : 'Registrar una orden',
     subtitle: editing
       ? 'Modificá los datos del servicio. El ticket no cambia.'
-      : 'El número de ticket se genera automáticamente al guardar.',
+      : 'El número de ticket se genera automáticamente al guardar. La fecha de ingreso es opcional.',
     submitLabel: editing ? 'Guardar cambios' : 'Crear orden',
     size: 'lg',
     body: formGrid(
@@ -349,10 +349,11 @@ export function orderModal(
           ),
         }),
         field({
-          label: 'Ingreso',
+          label: 'Ingreso del equipo',
           name: 'received_at',
           type: 'datetime-local',
-          value: toDateTimeInput(order?.received_at || new Date()),
+          value: toDateTimeInput(order?.received_at || ''),
+          hint: 'Dejalo vacío si el equipo todavía no ingresó al taller.',
         }),
         field({
           label: 'Entrega prometida',
@@ -448,7 +449,7 @@ export function orderModal(
         equipment_id: value(form, 'equipment_id'),
         status: value(form, 'status') || 'pending',
         priority: value(form, 'priority') || 'normal',
-        received_at: fromInput(value(form, 'received_at')) || new Date().toISOString(),
+        received_at: fromInput(value(form, 'received_at')),
         promised_at: fromInput(value(form, 'promised_at')),
         symptoms: value(form, 'symptoms'),
         diagnosis: value(form, 'diagnosis'),

@@ -456,7 +456,7 @@ function createSupabaseApi() {
           equipment_id: payload.equipment_id,
           status: payload.status || 'pending',
           priority: payload.priority || 'normal',
-          received_at: nullableDate(payload.received_at) || new Date().toISOString(),
+          received_at: nullableDate(payload.received_at),
           promised_at: nullableDate(payload.promised_at),
           symptoms: cleanText(payload.symptoms),
           diagnosis: nullableText(payload.diagnosis),

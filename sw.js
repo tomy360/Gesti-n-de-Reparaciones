@@ -9,7 +9,7 @@
    - js/config.js: red primero para que un cambio de credenciales se aplique.
 */
 
-const VERSION = 'v2'
+const VERSION = 'v3'
 const SHELL_CACHE = `fijo-taller-shell-${VERSION}`
 const ASSET_CACHE = `fijo-taller-assets-${VERSION}`
 

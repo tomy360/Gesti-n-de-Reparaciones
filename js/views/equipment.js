@@ -86,7 +86,7 @@ const equipmentCard = (item, orders, ctx) => {
         <div class="entity-stats">
           <span><strong>${esc(itemOrders.length)}</strong>Órdenes</span>
           <span><strong>${esc(active.length)}</strong>Activas</span>
-          <span><strong>${esc(last ? fmtDate(last.received_at) : '—')}</strong>Último ingreso</span>
+          <span><strong>${esc(last ? fmtDate(last.received_at, 'Sin ingreso') : '—')}</strong>Último ingreso</span>
         </div>
         <button type="button" class="btn btn-white btn-sm" data-new-order="${esc(
           item.id,

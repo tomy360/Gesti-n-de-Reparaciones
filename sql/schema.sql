@@ -162,7 +162,7 @@ create table if not exists public.work_orders (
     check (status in ('pending', 'scheduled', 'diagnosing', 'waiting_parts', 'repairing', 'ready', 'delivered', 'cancelled')),
   priority text not null default 'normal'
     check (priority in ('low', 'normal', 'high', 'urgent')),
-  received_at timestamptz not null default now(),
+  received_at timestamptz,
   promised_at timestamptz,
   delivered_at timestamptz,
   symptoms text not null,
