@@ -458,6 +458,7 @@ function createSupabaseApi() {
           priority: payload.priority || 'normal',
           received_at: nullableDate(payload.received_at),
           promised_at: nullableDate(payload.promised_at),
+          visit_at: nullableDate(payload.visit_at),
           symptoms: cleanText(payload.symptoms),
           diagnosis: nullableText(payload.diagnosis),
           work_performed: nullableText(payload.work_performed),
@@ -492,6 +493,7 @@ function createSupabaseApi() {
           'priority',
           'received_at',
           'promised_at',
+          'visit_at',
           'delivered_at',
           'symptoms',
           'diagnosis',
@@ -505,6 +507,7 @@ function createSupabaseApi() {
 
         if (record.received_at !== undefined) record.received_at = nullableDate(record.received_at)
         if (record.promised_at !== undefined) record.promised_at = nullableDate(record.promised_at)
+        if (record.visit_at !== undefined) record.visit_at = nullableDate(record.visit_at)
         if (record.delivered_at !== undefined) record.delivered_at = nullableDate(record.delivered_at)
         if (record.symptoms !== undefined) record.symptoms = cleanText(record.symptoms)
         if (record.diagnosis !== undefined) record.diagnosis = nullableText(record.diagnosis)

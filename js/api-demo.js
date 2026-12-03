@@ -1164,6 +1164,7 @@ export function createDemoApi() {
           priority: payload.priority || 'normal',
           received_at: payload.received_at || null,
           promised_at: payload.promised_at || null,
+          visit_at: payload.visit_at || null,
           delivered_at: payload.status === 'delivered' ? now : null,
           symptoms: payload.symptoms.trim(),
           diagnosis: payload.diagnosis?.trim() || '',

@@ -76,8 +76,10 @@ export async function mount(root, ctx) {
     .sort((a, b) => {
       const priority = (PRIORITY_ORDER[a.priority] ?? 2) - (PRIORITY_ORDER[b.priority] ?? 2)
       if (priority !== 0) return priority
-      const aDate = a.promised_at ? new Date(a.promised_at).getTime() : Infinity
-      const bDate = b.promised_at ? new Date(b.promised_at).getTime() : Infinity
+      const aDue = a.status === 'scheduled' ? a.visit_at : a.promised_at
+      const bDue = b.status === 'scheduled' ? b.visit_at : b.promised_at
+      const aDate = aDue ? new Date(aDue).getTime() : Infinity
+      const bDate = bDue ? new Date(bDue).getTime() : Infinity
       return aDate - bDate
     })
     .slice(0, 5)
@@ -153,7 +155,7 @@ export async function mount(root, ctx) {
       <div class="stack">
         ${sectionCard({
           title: 'En taller',
-          subtitle: 'Órdenes activas ordenadas por prioridad y fecha de entrega.',
+          subtitle: 'Órdenes activas ordenadas por prioridad y fecha de entrega o visita.',
           actions: `<a class="btn btn-ghost btn-sm" href="#/ordenes">Ver todas ${icon(
             'chevron-right',
             15,

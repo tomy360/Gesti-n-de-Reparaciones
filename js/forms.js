@@ -301,13 +301,31 @@ export function orderModal(
     order?.client_id || defaultClientId || clients[0]?.id || ''
   const initialEquipment =
     order?.equipment_id || defaultEquipmentId || equipment[0]?.id || ''
+  const initialStatus = order?.status || 'pending'
+  const initialVisit = initialStatus === 'scheduled'
+  const clientById = new Map(clients.map((client) => [client.id, client]))
+
+  const visitAddressBlock = (clientId) => {
+    const client = clientById.get(clientId)
+    const address = [client?.address, client?.neighborhood, client?.province]
+      .filter((part) => String(part || '').trim())
+      .join(', ')
+    return `
+      <div class="field field-wide" data-visit-only ${initialVisit ? '' : 'hidden'}>
+        <span class="field-label">Dirección de la visita</span>
+        <div class="input" data-visit-address style="min-height:auto;background:var(--surface-2);color:var(--ink-2)">
+          ${esc(address || 'El cliente no tiene dirección cargada. Podés aclararla en las notas.')}
+        </div>
+        <span class="field-hint">Se toma de la ficha del cliente. Si la visita es en otro lugar, aclaralo en notas internas.</span>
+      </div>`
+  }
 
   openModal({
     eyebrow: editing ? `Editar ${order.ticket}` : 'Nueva orden de trabajo',
     title: editing ? 'Actualizar la orden' : 'Registrar una orden',
     subtitle: editing
       ? 'Modificá los datos del servicio. El ticket no cambia.'
-      : 'El número de ticket se genera automáticamente al guardar. La fecha de ingreso es opcional.',
+      : 'El número de ticket se genera automáticamente al guardar. Si es una visita, elegí el estado “Visita agendada”.',
     submitLabel: editing ? 'Guardar cambios' : 'Crear orden',
     size: 'lg',
     body: formGrid(
@@ -335,7 +353,7 @@ export function orderModal(
         selectField({
           label: 'Estado',
           name: 'status',
-          value: order?.status || 'pending',
+          value: initialStatus,
           options: Object.fromEntries(
             Object.entries(STATUS).map(([key, meta]) => [key, meta.label]),
           ),
@@ -349,17 +367,28 @@ export function orderModal(
           ),
         }),
         field({
+          label: 'Fecha y hora de visita',
+          name: 'visit_at',
+          type: 'datetime-local',
+          value: toDateTimeInput(order?.visit_at || ''),
+          hint: 'Cuándo vas a ir a ver el equipo.',
+          attrs: `data-visit-only ${initialVisit ? '' : 'hidden'}`,
+        }),
+        visitAddressBlock(initialClient),
+        field({
           label: 'Ingreso del equipo',
           name: 'received_at',
           type: 'datetime-local',
           value: toDateTimeInput(order?.received_at || ''),
           hint: 'Dejalo vacío si el equipo todavía no ingresó al taller.',
+          attrs: `data-workshop-only ${initialVisit ? 'hidden' : ''}`,
         }),
         field({
           label: 'Entrega prometida',
           name: 'promised_at',
           type: 'datetime-local',
           value: toDateTimeInput(order?.promised_at || ''),
+          attrs: `data-workshop-only ${initialVisit ? 'hidden' : ''}`,
         }),
         textareaField({
           label: 'Falla informada por el cliente',
@@ -369,6 +398,7 @@ export function orderModal(
           required: true,
           rows: 3,
           span: 2,
+          attrs: 'data-symptoms-field',
         }),
         textareaField({
           label: 'Diagnóstico técnico',
@@ -377,6 +407,7 @@ export function orderModal(
           placeholder: 'Qué encontraste al revisar el equipo.',
           rows: 2,
           span: 2,
+          attrs: `data-workshop-only ${initialVisit ? 'hidden' : ''}`,
         }),
         textareaField({
           label: 'Trabajo realizado',
@@ -385,6 +416,7 @@ export function orderModal(
           placeholder: 'Repuestos cambiados, pruebas realizadas, resultado.',
           rows: 2,
           span: 2,
+          attrs: `data-workshop-only ${initialVisit ? 'hidden' : ''}`,
         }),
         field({
           label: 'Presupuesto estimado',
@@ -396,6 +428,7 @@ export function orderModal(
           step: '0.01',
           inputmode: 'decimal',
           hint: `Moneda: ${profile.currency || 'ARS'}`,
+          attrs: `data-workshop-only ${initialVisit ? 'hidden' : ''}`,
         }),
         field({
           label: 'Costo final',
@@ -406,6 +439,7 @@ export function orderModal(
           min: 0,
           step: '0.01',
           inputmode: 'decimal',
+          attrs: `data-workshop-only ${initialVisit ? 'hidden' : ''}`,
         }),
         field({
           label: 'Garantía (días)',
@@ -416,6 +450,7 @@ export function orderModal(
           max: 3650,
           step: 1,
           inputmode: 'numeric',
+          attrs: `data-workshop-only ${initialVisit ? 'hidden' : ''}`,
         }),
         textareaField({
           label: 'Repuestos necesarios',
@@ -424,6 +459,7 @@ export function orderModal(
           placeholder: 'Lista rápida de lo que hay que conseguir.',
           rows: 2,
           span: 2,
+          attrs: `data-workshop-only ${initialVisit ? 'hidden' : ''}`,
         }),
         textareaField({
           label: 'Notas internas',
@@ -439,18 +475,72 @@ export function orderModal(
     onMount: (card) => {
       const form = card.querySelector('form')
       if (!form) return
-      const clientSelect = form.elements.namedItem('client_id')
-      clientSelect?.addEventListener('change', () => filterEquipmentSelect(form))
+
+      const syncMode = () => {
+        const visit = value(form, 'status') === 'scheduled'
+        form.querySelectorAll('[data-visit-only]').forEach((el) => {
+          el.hidden = !visit
+        })
+        form.querySelectorAll('[data-workshop-only]').forEach((el) => {
+          el.hidden = visit
+        })
+        const visitAt = form.elements.namedItem('visit_at')
+        if (visitAt) visitAt.required = visit
+        const symptomsLabel = form
+          .querySelector('[data-symptoms-field] .field-label')
+        if (symptomsLabel) {
+          symptomsLabel.innerHTML = visit
+            ? 'Motivo de la visita / falla informada <em>*</em>'
+            : 'Falla informada por el cliente <em>*</em>'
+        }
+        const symptoms = form.elements.namedItem('symptoms')
+        if (symptoms) {
+          symptoms.placeholder = visit
+            ? 'Qué pasa, dónde está el equipo, qué necesitás revisar en la visita…'
+            : 'Qué hace el equipo, cuándo empezó, ruidos, códigos de error…'
+        }
+        const subtitle = card.querySelector('.modal-subtitle')
+        if (subtitle) {
+          subtitle.textContent = visit
+            ? 'Cargá los datos de la visita. Cuando el equipo ingrese al taller, cambiá el estado y completá la ficha normal.'
+            : editing
+              ? 'Modificá los datos del servicio. El ticket no cambia.'
+              : 'El número de ticket se genera automáticamente al guardar. La fecha de ingreso es opcional.'
+        }
+      }
+
+      const syncVisitAddress = () => {
+        const client = clientById.get(value(form, 'client_id'))
+        const address = [client?.address, client?.neighborhood, client?.province]
+          .filter((part) => String(part || '').trim())
+          .join(', ')
+        const block = form.querySelector('[data-visit-address]')
+        if (block) {
+          block.textContent =
+            address || 'El cliente no tiene dirección cargada. Podés aclararla en las notas.'
+        }
+      }
+
+      form.elements.namedItem('status')?.addEventListener('change', syncMode)
+      form.elements.namedItem('client_id')?.addEventListener('change', () => {
+        filterEquipmentSelect(form)
+        syncVisitAddress()
+      })
       filterEquipmentSelect(form)
+      syncVisitAddress()
+      syncMode()
     },
     onSubmit: async (form) => {
+      const status = value(form, 'status') || 'pending'
+      const visit = status === 'scheduled'
       const payload = {
         client_id: value(form, 'client_id'),
         equipment_id: value(form, 'equipment_id'),
-        status: value(form, 'status') || 'pending',
+        status,
         priority: value(form, 'priority') || 'normal',
         received_at: fromInput(value(form, 'received_at')),
         promised_at: fromInput(value(form, 'promised_at')),
+        visit_at: fromInput(value(form, 'visit_at')),
         symptoms: value(form, 'symptoms'),
         diagnosis: value(form, 'diagnosis'),
         work_performed: value(form, 'work_performed'),
@@ -463,6 +553,9 @@ export function orderModal(
       }
       if (!payload.client_id || !payload.equipment_id || !payload.symptoms) {
         throw new Error('Cliente, equipo y falla informada son obligatorios.')
+      }
+      if (visit && !payload.visit_at) {
+        throw new Error('Indicá la fecha y hora de la visita.')
       }
       const saved = editing
         ? await ctx.api.orders.update(order.id, payload)

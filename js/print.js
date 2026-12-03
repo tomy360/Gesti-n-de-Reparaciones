@@ -36,6 +36,7 @@ export function printOrder(order, profile) {
         </div>
         <div class="print-ticket">
           <strong>${esc(order.ticket)}</strong>
+          ${order.visit_at ? `<span>Visita: ${esc(fmtDate(order.visit_at))}</span>` : ''}
           <span>Ingreso: ${esc(fmtDate(order.received_at, 'Sin ingresar'))}</span>
           <span>Entrega: ${esc(order.delivered_at ? fmtDate(order.delivered_at) : 'Pendiente')}</span>
         </div>

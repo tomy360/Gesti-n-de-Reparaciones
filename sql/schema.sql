@@ -164,6 +164,7 @@ create table if not exists public.work_orders (
     check (priority in ('low', 'normal', 'high', 'urgent')),
   received_at timestamptz,
   promised_at timestamptz,
+  visit_at timestamptz,
   delivered_at timestamptz,
   symptoms text not null,
   diagnosis text,
@@ -191,6 +192,9 @@ create table if not exists public.work_orders (
   ),
   constraint work_orders_warranty_range check (warranty_days between 0 and 3650)
 );
+
+-- Instalaciones anteriores: agrega fecha de visita para órdenes agendadas.
+alter table public.work_orders add column if not exists visit_at timestamptz;
 
 create index if not exists work_orders_owner_status_idx on public.work_orders (owner_id, status);
 create index if not exists work_orders_owner_promised_idx on public.work_orders (owner_id, promised_at);

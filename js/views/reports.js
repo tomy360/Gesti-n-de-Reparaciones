@@ -156,6 +156,7 @@ export async function mount(root, ctx) {
         { label: 'Tipo', value: (order) => order.equipment?.type || '' },
         { label: 'Estado', value: (order) => STATUS[order.status]?.label || order.status },
         { label: 'Ingreso', value: (order) => fmtDate(order.received_at) },
+        { label: 'Visita', value: (order) => fmtDate(order.visit_at) },
         { label: 'Entrega prometida', value: (order) => fmtDate(order.promised_at) },
         { label: 'Entregado', value: (order) => fmtDate(order.delivered_at) },
         { label: 'Total', value: (order) => orderTotal(order) },

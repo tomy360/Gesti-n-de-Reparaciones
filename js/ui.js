@@ -400,9 +400,10 @@ export function field({
   disabled = false,
   readonly = false,
   pattern = '',
+  attrs = '',
 }) {
   return `
-    <label class="field ${span === 2 ? 'field-wide' : ''}">
+    <label class="field ${span === 2 ? 'field-wide' : ''}" ${attrs}>
       ${labelHtml(label, required)}
       <input
         class="input"
@@ -472,9 +473,10 @@ export function textareaField({
   rows = 3,
   span = 2,
   hint = '',
+  attrs = '',
 }) {
   return `
-    <label class="field ${span === 2 ? 'field-wide' : ''}">
+    <label class="field ${span === 2 ? 'field-wide' : ''}" ${attrs}>
       ${labelHtml(label, required)}
       <textarea class="input textarea" name="${attr(name)}" rows="${attr(rows)}" ${
         placeholder ? `placeholder="${attr(placeholder)}"` : ''

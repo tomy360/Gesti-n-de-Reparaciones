@@ -241,8 +241,8 @@ export async function mountDetail(root, ctx, params) {
   document.title = `${order.ticket} · Fijo Taller`
   const currency = ctx.currency()
   const info = paymentInfo(order)
-  const overdue =
-    isOverdue(order.promised_at) && !['delivered', 'cancelled'].includes(order.status)
+  const dueDate = order.status === 'scheduled' ? order.visit_at : order.promised_at
+  const overdue = isOverdue(dueDate) && !['delivered', 'cancelled'].includes(order.status)
   const wa = orderWhatsAppUrl(ctx.session.profile, order)
   const parts = order.order_parts || []
   const payments = order.payments || []
@@ -326,9 +326,9 @@ export async function mountDetail(root, ctx, params) {
               <div class="info-item"><span>Ingreso</span><strong>${esc(
                 fmtDateTime(order.received_at, 'Sin ingresar'),
               )}</strong></div>
-              <div class="info-item"><span>Entrega prometida</span><strong class="${
+              <div class="info-item"><span>${order.status === 'scheduled' ? 'Fecha de visita' : 'Entrega prometida'}</span><strong class="${
                 overdue ? 'is-danger' : ''
-              }">${esc(order.promised_at ? relativeDay(order.promised_at) : 'Sin fecha')}</strong></div>
+              }">${esc(dueDate ? relativeDay(dueDate) : 'Sin fecha')}</strong></div>
               <div class="info-item"><span>Entregado</span><strong>${esc(
                 order.delivered_at ? fmtDateTime(order.delivered_at) : 'Pendiente',
               )}</strong></div>
@@ -538,6 +538,17 @@ export async function mountDetail(root, ctx, params) {
           title: 'Seguimiento',
           body: `
             <div class="timeline">
+              ${
+                order.status === 'scheduled' || order.visit_at
+                  ? `<div class="timeline-item">
+                      <span class="timeline-dot"></span>
+                      <strong>${order.status === 'scheduled' ? 'Visita agendada' : 'Visita realizada / agendada'}</strong>
+                      <span>${esc(
+                        order.visit_at ? fmtDateTime(order.visit_at) : 'Sin fecha de visita',
+                      )}</span>
+                    </div>`
+                  : ''
+              }
               <div class="timeline-item">
                 <span class="timeline-dot"></span>
                 <strong>${order.received_at ? 'Equipo recibido' : 'Ingreso pendiente'}</strong>

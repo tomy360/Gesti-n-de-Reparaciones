@@ -22,11 +22,9 @@ export function orderCard(order, ctx) {
   const currency = ctx.currency()
   const total = orderTotal(order)
   const info = paymentInfo(order)
-  const overdue =
-    isOverdue(order.promised_at) && !['delivered', 'cancelled'].includes(order.status)
-  const promised = order.promised_at
-    ? `${relativeDay(order.promised_at)}`
-    : 'Sin fecha'
+  const dueDate = order.status === 'scheduled' ? order.visit_at : order.promised_at
+  const overdue = isOverdue(dueDate) && !['delivered', 'cancelled'].includes(order.status)
+  const promised = dueDate ? `${relativeDay(dueDate)}` : 'Sin fecha'
   const wa = orderWhatsAppUrl(ctx.session.profile, order)
 
   return `
@@ -56,7 +54,7 @@ export function orderCard(order, ctx) {
 
       <div class="order-meta">
         <div class="meta-item">
-          <span>Entrega</span>
+          <span>${order.status === 'scheduled' ? 'Visita' : 'Entrega'}</span>
           <strong class="${overdue ? 'is-danger' : ''}">${esc(promised)}</strong>
         </div>
         <div class="meta-item">
@@ -142,7 +140,9 @@ export function summarizeOrders(orders) {
   const active = orders.filter((order) => !['delivered', 'cancelled'].includes(order.status))
   const ready = orders.filter((order) => order.status === 'ready')
   const delivered = orders.filter((order) => order.status === 'delivered')
-  const overdue = active.filter((order) => isOverdue(order.promised_at))
+  const overdue = active.filter((order) =>
+    isOverdue(order.status === 'scheduled' ? order.visit_at : order.promised_at),
+  )
   const paid = sum(orders.flatMap((order) => order.payments || []), (payment) => payment.amount)
   return { active, ready, delivered, overdue, paid }
 }
